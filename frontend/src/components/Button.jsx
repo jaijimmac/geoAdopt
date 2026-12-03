@@ -1,20 +1,4 @@
-/**
- * Botón reutilizable de GeoAdopt.
- *
- * Estados:
- *   1. Normal
- *   2. Hover / foco (ratón encima o navegación con teclado)
- *   3. Deshabilitado (disabled, o mientras `cargando` es true)
- *
- * Props:
- *   variante     'primario' | 'secundario' | 'contorno'   (por defecto 'primario')
- *   tamano       'sm' | 'md' | 'lg'                        (por defecto 'md')
- *   cargando     muestra un indicador y deshabilita el botón
- *   anchoCompleto ocupa todo el ancho del contenedor
- *   simularHover pinta el estado hover sin pasar el ratón (solo para el catálogo)
- *   ...resto     cualquier atributo de <button> (onClick, type, disabled...)
- */
-const VARIANTES = {
+ const VARIANTES = {
   primario: {
     base: 'bg-primario text-white border-primario',
     hover: 'hover:bg-primario-oscuro hover:border-primario-oscuro',

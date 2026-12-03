@@ -31,7 +31,7 @@ Requisitos: JDK 21+, Node.js 20.19+ y PostgreSQL 15+.
 
 ```bash
 # 1. Variables de entorno
-cp .env.example .env              # y pon tu usuario/contraseña de PostgreSQL
+.env            
 
 # 2. Base de datos
 psql -U postgres -c "CREATE DATABASE geoadopt ENCODING 'UTF8' TEMPLATE template0;"

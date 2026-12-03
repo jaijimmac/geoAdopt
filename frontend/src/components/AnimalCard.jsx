@@ -1,16 +1,5 @@
 import Button from './Button.jsx'
 
-/**
- * Tarjeta de animal para el buscador y los listados (HU-10, HU-11).
- *
- * Recibe un objeto `animal` con los campos que devuelve GET /api/animales
- * (docs/api.md):
- *   { id, nombre, especie, sexo, edadAprox, tamano, vacunado, estado, refugio, fotos: [url] }
- *
- * Props:
- *   animal       datos del animal
- *   onVerFicha   función que se llama con el animal al pulsar "Ver ficha"
- */
 const ESTADOS = {
   disponible: { texto: 'Disponible', clase: 'bg-exito/10 text-exito' },
   en_tramite: { texto: 'En trámite', clase: 'bg-primario-claro text-primario-oscuro' },

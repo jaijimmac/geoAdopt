@@ -1,5 +1,3 @@
-// Clases compartidas por Input y Select para que todos los campos se vean igual.
-
 export const claseEtiqueta = 'mb-1.5 block font-titulo text-sm font-medium uppercase tracking-wide text-oscuro'
 
 export function claseCampo(hayError) {

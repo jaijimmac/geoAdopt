@@ -1,6 +1,3 @@
-// Funciones para llamar al backend. En desarrollo, Vite redirige /api al
-// servidor Spring Boot (ver vite.config.js), así que basta con rutas relativas.
-
 async function peticion(ruta, opciones = {}) {
   const respuesta = await fetch(`/api${ruta}`, {
     headers: { 'Content-Type': 'application/json', ...opciones.headers },

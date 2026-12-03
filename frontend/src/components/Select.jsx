@@ -1,16 +1,6 @@
 import { useId } from 'react'
 import { claseAyuda, claseCampo, claseError, claseEtiqueta } from './campoEstilos.js'
 
-/**
- * Desplegable con etiqueta, ayuda y mensaje de error.
- *
- * Props:
- *   etiqueta     texto de la etiqueta
- *   opciones     [{ valor: 'perro', texto: 'Perro' }, ...]
- *   placeholder  primera opción vacía (por defecto "Selecciona una opción")
- *   error, ayuda, requerido  igual que en Input
- *   ...resto     cualquier atributo de <select> (value, onChange, disabled...)
- */
 export default function Select({
   etiqueta,
   opciones = [],

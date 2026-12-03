@@ -8,15 +8,15 @@ Las historias de usuario (HU) y las reglas de negocio (RN) son las del documento
 
 ---
 
-## 1. Elección del backend
+## 1. Backend: Spring Boot + PostgreSQL
 
-| Opción | Lenguaje | A favor | En contra |
-|---|---|---|---|
-| Node.js + Express | JavaScript | Mismo lenguaje que el frontend (React). Poca configuración inicial. | Hay que decidir a mano la estructura y las librerías. Sin tipado estricto. El equipo lo conoce menos. |
-| **Spring Boot** | Java | Lo conocemos de Programación y Acceso a Datos. Seguridad (Spring Security), validación y acceso a datos (Spring Data JPA) integrados. Arquitectura por capas clara. Tipado estricto. | Más configuración inicial que Express. Otro lenguaje distinto al del frontend. |
-| Laravel | PHP | Trae casi todo hecho (rutas, ORM, autenticación). | Lenguaje nuevo para el equipo y sin relación con el resto del stack. |
-
-**Decisión: Spring Boot + PostgreSQL.**
+| Pieza | Tecnología | Para qué |
+|---|---|---|
+| Framework | Spring Boot 4 (Java 21) | API REST |
+| Base de datos | PostgreSQL | Guardar usuarios, refugios, reportes, animales, fotos y solicitudes |
+| Acceso a datos | Spring Data JPA + driver de PostgreSQL | Consultas y repositorios |
+| Seguridad | Spring Security (JWT + bcrypt) | Inicio de sesión, contraseñas cifradas y roles |
+| Validación | Spring Validation | Comprobar los datos que llegan en cada petición |
 
 Motivos:
 
@@ -26,7 +26,7 @@ Motivos:
 4. Spring Data JPA trabaja directamente con PostgreSQL mediante el driver oficial.
 5. El repositorio ya estaba creado con Spring Boot: no hay que rehacer el proyecto.
 
-**Cambio respecto a la primera entrega.** El documento mezclaba tecnologías: la tabla 5.1 hablaba de Spring Boot y PostgreSQL, el diagrama de arquitectura de Node.js + Express, y el repositorio usaba MySQL. Se unifica todo en **React + Spring Boot + PostgreSQL** en el código, en este documento, en `framework.md`, en los README y en el apartado 5.1 del documento corregido (ver `docs/cambios.md`).
+**Cambio respecto a la primera entrega.** El documento mezclaba tecnologías: la tabla 5.1 hablaba de Spring Boot y PostgreSQL, el diagrama de arquitectura mostraba otro backend y el repositorio usaba MySQL. Se unifica todo en **React + Spring Boot + PostgreSQL** en el código, en este documento, en `framework.md`, en los README y en el apartado 5.1 del documento corregido (ver `docs/cambios.md`).
 
 ---
 
@@ -236,7 +236,7 @@ Content-Type: application/json
 Requisitos: JDK 21 o superior y PostgreSQL con la base de datos cargada (`database/README.md`).
 
 ```bash
-cp .env.example .env          # en la raíz; rellena DB_USER y DB_PASSWORD
+cp .env .env          # en la raíz; rellena DB_USER y DB_PASSWORD
 cd backend
 ./mvnw spring-boot:run        # en Windows: mvnw.cmd spring-boot:run
 ```

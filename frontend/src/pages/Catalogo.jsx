@@ -4,12 +4,6 @@ import Button from '../components/Button.jsx'
 import Input from '../components/Input.jsx'
 import Select from '../components/Select.jsx'
 
-/**
- * Catálogo de componentes de GeoAdopt.
- * Muestra cada componente reutilizable con sus variantes y estados,
- * tal como se definieron en la guía de estilo de Figma.
- */
-
 const ESPECIES = [
   { valor: 'perro', texto: 'Perro' },
   { valor: 'gato', texto: 'Gato' },
@@ -17,7 +11,7 @@ const ESPECIES = [
   { valor: 'otro', texto: 'Otro' },
 ]
 
-// Mismo formato que devolverá GET /api/animales (docs/api.md)
+
 const ANIMALES_EJEMPLO = [
   { id: 1, nombre: 'Luna', especie: 'Gato', sexo: 'hembra', edadAprox: '2 años', tamano: 'pequeno', vacunado: true, estado: 'disponible', refugio: 'Refugio Patitas · Sevilla', fotos: ['/img/luna.svg'] },
   { id: 2, nombre: 'Rocky', especie: 'Perro', sexo: 'macho', edadAprox: '1 año', tamano: 'mediano', vacunado: true, estado: 'disponible', refugio: 'Refugio Huellas · Córdoba', fotos: ['/img/rocky.svg'] },
@@ -44,7 +38,7 @@ function Muestra({ nombre, children }) {
   )
 }
 
-/** Mini formulario para comprobar que los campos validan de verdad. */
+
 function FormularioDemo() {
   const [datos, setDatos] = useState({ email: '', especie: '' })
   const [errores, setErrores] = useState({})
