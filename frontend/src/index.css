@@ -1,0 +1,34 @@
+/* Tailwind CSS v4: se importa y se configura aquí mismo (no hace falta tailwind.config.js) */
+@import "tailwindcss";
+
+/* -----------------------------------------------------------------
+   Guía de estilo de Figma (docs/framework.md)
+   Cada variable genera sus clases: --color-primario -> bg-primario,
+   text-primario, border-primario... y --font-titulo -> font-titulo.
+   ----------------------------------------------------------------- */
+@theme {
+  /* Colores */
+  --color-primario: #E91E63;
+  --color-primario-oscuro: #C2185B;  /* hover del botón principal */
+  --color-primario-claro: #FCE4EC;   /* fondos suaves y etiquetas */
+  --color-oscuro: #404040;           /* texto y títulos */
+  --color-gris: #9E9E9E;             /* texto secundario, bordes */
+  --color-gris-claro: #EEEEEE;       /* fondos de campos deshabilitados */
+  --color-fondo: #FFFFFF;
+  --color-error: #D32F2F;
+  --color-exito: #2E7D32;
+
+  /* Tipografías */
+  --font-titulo: "Oswald", sans-serif;
+  --font-texto: "Fira Mono", monospace;
+}
+
+@layer base {
+  body {
+    @apply bg-fondo text-oscuro font-texto antialiased;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-titulo text-oscuro;
+  }
+}

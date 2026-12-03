@@ -1,0 +1,21 @@
+# Variables de entorno (contraseñas)
+.env
+.env.local
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Backend (Maven)
+backend/target/
+backend/.mvn/wrapper/maven-wrapper.jar
+
+# Frontend (Node)
+node_modules/
+frontend/dist/
+
+# Sistema
+.DS_Store
+Thumbs.db
+*.log

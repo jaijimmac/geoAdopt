@@ -1,0 +1,78 @@
+# Backend · GeoAdopt
+
+API REST de GeoAdopt hecha con **Spring Boot 4 (Java 21)** y **PostgreSQL**.
+Las rutas están diseñadas en [`docs/api.md`](../docs/api.md).
+
+## Qué contiene
+
+```
+backend/
+├── pom.xml                      ← dependencias (Maven)
+├── mvnw / mvnw.cmd              ← Maven incluido, no hace falta instalarlo
+└── src/
+    ├── main/
+    │   ├── java/org/example/geoadopt/
+    │   │   ├── GeoAdoptApplication.java   ← punto de entrada
+    │   │   ├── user/              ← usuarios y autenticación (HU-01, 02, 15)
+    │   │   ├── shelter/           ← refugios (HU-03, 04)
+    │   │   ├── report/            ← reportes y fotos (HU-05 a 08)
+    │   │   ├── animal/            ← animales en adopción (HU-09 a 11)
+    │   │   ├── adoptionrequest/   ← solicitudes de adopción (HU-12, 13)
+    │   │   └── common/
+    │   │       ├── config/SecurityConfig.java  ← rutas públicas, CORS, bcrypt
+    │   │       └── estado/EstadoController.java ← GET /api/estado
+    │   └── resources/
+    │       └── application.properties   ← lee las variables del .env
+    └── test/java/org/example/geoadopt/  ← pruebas
+```
+
+Cada módulo se divide en `controller/`, `service/`, `repository/`, `entity/`, `dto/` y `mapper/` a medida que se programe su CRUD (lo explica el `package-info.java` de cada paquete).
+
+## Cómo arrancarlo
+
+Requisitos: **JDK 21 o superior** (`java -version`) y **PostgreSQL** con la base de datos creada (ver `database/README.md`).
+
+1. En la raíz del repositorio, copia `.env.example` como `.env` y pon tu usuario y contraseña de PostgreSQL.
+2. Arranca:
+
+```bash
+cd backend
+./mvnw spring-boot:run        # Linux / Mac / Git Bash
+mvnw.cmd spring-boot:run      # Windows (CMD o PowerShell)
+```
+
+3. Comprueba que funciona:
+
+```bash
+curl http://localhost:8080/api/estado
+```
+
+```json
+{ "ok": true, "servicio": "geoadopt-api", "baseDatos": "conectada", "fecha": "2026-12-03T14:00:00+01:00" }
+```
+
+Si PostgreSQL no está encendido, el servidor arranca igualmente y `/api/estado` devuelve `"baseDatos": "sin conexión"`.
+
+En IntelliJ: abre la carpeta `backend/` (o el `pom.xml`) y ejecuta `GeoAdoptApplication`.
+
+## Pruebas
+
+```bash
+./mvnw test
+```
+
+- `GeoAdoptApplicationTests` comprueba que la aplicación arranca.
+- `EstadoControllerTest` comprueba que `GET /api/estado` responde 200 con `"ok": true`.
+
+## Variables de entorno
+
+| Variable | Por defecto | Para qué |
+|---|---|---|
+| `DB_HOST` | `localhost` | Servidor de PostgreSQL |
+| `DB_PORT` | `5432` | Puerto de PostgreSQL |
+| `DB_NAME` | `geoadopt` | Nombre de la base de datos |
+| `DB_USER` | `postgres` | Usuario |
+| `DB_PASSWORD` | `postgres` | Contraseña |
+| `BACKEND_PORT` | `8080` | Puerto de la API |
+| `FRONTEND_URL` | `http://localhost:5173` | Origen permitido por CORS |
+| `JWT_SECRET` | — | Clave para firmar los tokens (HU-02) |
