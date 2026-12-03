@@ -1,6 +1,8 @@
-# API de Geo Adopt · Sprint 1
+# API de Geo Adopt
 
-Diseño del backend y del CRUD. En este sprint **no se programa el CRUD**: se decide cómo será (rutas, datos y respuestas) para escribirlo en el Sprint 2.
+Diseño del backend y del CRUD. En el Sprint 1 se decidió cómo será (rutas, datos y respuestas); en el Sprint 2 se programa. Ya está implementada la ruta `GET /api/estado`.
+
+**Stack definitivo:** React + Tailwind CSS (frontend) · **Spring Boot 4 / Java 21** (backend) · **PostgreSQL** (base de datos).
 
 Las historias de usuario (HU) y las reglas de negocio (RN) son las del documento de la primera entrega. Las entidades son las del modelo E/R: `USUARIO`, `REFUGIO`, `REPORTE`, `ANIMAL`, `FOTO` y `SOLICITUD_ADOPCION`.
 
@@ -10,20 +12,21 @@ Las historias de usuario (HU) y las reglas de negocio (RN) son las del documento
 
 | Opción | Lenguaje | A favor | En contra |
 |---|---|---|---|
-| **Node.js + Express** | JavaScript | Mismo lenguaje que el frontend (React). Arranque rápido y poca configuración. JSON nativo, ideal para una API REST. Hay librerías maduras para JWT, bcrypt y PostgreSQL. | Hay que decidir a mano la estructura y las librerías. Sin tipado estricto. |
-| Spring Boot | Java | Conocido de Programación. Muy robusto, con seguridad y validación integradas. | Más configuración inicial y más código para una API sencilla. Otro lenguaje distinto al del frontend. |
+| Node.js + Express | JavaScript | Mismo lenguaje que el frontend (React). Poca configuración inicial. | Hay que decidir a mano la estructura y las librerías. Sin tipado estricto. El equipo lo conoce menos. |
+| **Spring Boot** | Java | Lo conocemos de Programación y Acceso a Datos. Seguridad (Spring Security), validación y acceso a datos (Spring Data JPA) integrados. Arquitectura por capas clara. Tipado estricto. | Más configuración inicial que Express. Otro lenguaje distinto al del frontend. |
 | Laravel | PHP | Trae casi todo hecho (rutas, ORM, autenticación). | Lenguaje nuevo para el equipo y sin relación con el resto del stack. |
 
-**Decisión: Node.js + Express.**
+**Decisión: Spring Boot + PostgreSQL.**
 
 Motivos:
 
-1. Un solo lenguaje (JavaScript) en frontend y backend: el equipo reutiliza conocimientos y puede ayudarse entre capas.
-2. Es lo que ya refleja el diagrama de arquitectura de la primera entrega (Node.js + Express, JWT + bcrypt, PostgreSQL + PostGIS).
-3. El equipo es pequeño (2 desarrolladores) y necesita una API funcionando rápido; Express tiene muy poca configuración inicial.
-4. Encaja con el resto del stack: JWT para sesiones sin estado, bcrypt para contraseñas, `pg` para PostgreSQL.
+1. Es el lenguaje que más domina el equipo (Java, visto en Programación y Acceso a Datos), así que el CRUD del Sprint 2 se programa más rápido y con menos errores.
+2. Arquitectura por capas (controller → service → repository) que ya aplicamos en clase y que encaja con los módulos del proyecto.
+3. Spring Security cubre JWT, bcrypt y la comprobación de roles en el servidor (RN-05, RN-08) sin librerías sueltas.
+4. Spring Data JPA trabaja directamente con PostgreSQL mediante el driver oficial.
+5. El repositorio ya estaba creado con Spring Boot: no hay que rehacer el proyecto.
 
-**Cambio respecto a la primera entrega.** La tabla 5.1 del documento indicaba Spring Boot, pero el diagrama de arquitectura del mismo documento ya mostraba Node.js + Express. Se unifica en **Node.js + Express** y se refleja en la tabla de cambios del documento corregido.
+**Cambio respecto a la primera entrega.** El documento mezclaba tecnologías: la tabla 5.1 hablaba de Spring Boot y PostgreSQL, el diagrama de arquitectura de Node.js + Express, y el repositorio usaba MySQL. Se unifica todo en **React + Spring Boot + PostgreSQL** en el código, en este documento, en `framework.md`, en los README y en el apartado 5.1 del documento corregido (ver `docs/cambios.md`).
 
 ---
 
@@ -34,11 +37,12 @@ Motivos:
 - **Roles** (campo `rol` de `USUARIO`): `usuario` (ciudadano y adoptante), `refugio` y `admin`. Los permisos se comprueban siempre en el servidor.
 - **Ubicación:** `latitud` y `longitud` (números decimales).
 - **Fotos:** no se envían en el JSON. La app las sube al almacenamiento de objetos y manda **las URLs** en el campo `fotos`.
-- **Estados:**
+- **Estados** (en el JSON van en minúsculas; en la base de datos se guardan igual pero en mayúsculas, p. ej. `EN_RESCATE`):
   - Reporte: `enviado`, `asignado`, `en_rescate`, `rescatado`, `cerrado`.
   - Animal: `disponible`, `en_tramite`, `adoptado`.
   - Solicitud: `pendiente`, `aceptada`, `rechazada`.
   - Refugio: campo `verificado` (`false` hasta que lo apruebe un administrador).
+- **Nombres:** los campos del JSON van en camelCase (`capacidadMax`, `idReporte`) y las columnas de la base de datos en snake_case (`capacidad_max`, `id_reporte`). La conversión la hacen los DTO y mappers de cada módulo.
 
 **Códigos de respuesta**
 
@@ -127,7 +131,20 @@ Motivos:
 
 | Método | Ruta | Qué hace | Qué recibe | Devuelve | HU / RN |
 |---|---|---|---|---|---|
-| GET | `/api/estado` | Comprueba que el servidor está funcionando | nada | 200 + `{ "ok": true }` | — |
+| GET | `/api/estado` | Comprueba que el servidor está funcionando y si hay conexión con PostgreSQL. **Implementada** (`common/estado/EstadoController.java`) | nada | 200 + `{ "ok": true, "servicio", "baseDatos", "fecha" }` | — |
+
+Ejemplo de respuesta:
+
+```json
+{
+  "ok": true,
+  "servicio": "geoadopt-api",
+  "baseDatos": "conectada",
+  "fecha": "2026-12-03T14:00:00+01:00"
+}
+```
+
+Si PostgreSQL no responde, la ruta sigue devolviendo 200 con `"baseDatos": "sin conexión"`: así se distingue un fallo de la API de un fallo de la base de datos.
 
 ---
 
@@ -206,8 +223,9 @@ Content-Type: application/json
 
 ## 5. Notas de diseño
 
-- **RN-03 (asignación al refugio más cercano):** se resuelve dentro del `POST /api/reportes`, con una consulta de distancia sobre PostgreSQL + PostGIS.
-- **RN-04 (reasignación a las 24 h):** no es una ruta, sino una tarea programada del servidor que mueve al siguiente refugio los reportes sin respuesta. Rechazar un reporte hace lo mismo al instante.
+- **RN-03 (asignación al refugio más cercano):** se resuelve dentro del `POST /api/reportes`, con una consulta en PostgreSQL que calcula la distancia (fórmula de Haversine sobre `latitud` y `longitud`) y elige el refugio verificado más cercano con plazas.
+- **RN-04 (reasignación a las 24 h):** no es una ruta, sino una tarea programada del servidor (`@Scheduled` de Spring) que mueve al siguiente refugio los reportes sin respuesta. Rechazar un reporte hace lo mismo al instante.
+- **Contraseñas:** se guardan con bcrypt (`BCryptPasswordEncoder`, columna `usuario.password_hash`).
 - **RN-08 (privacidad):** el teléfono y la ubicación exacta del usuario solo aparecen en las respuestas del refugio al que está asignado el caso.
 - **RN-05 (refugio verificado):** las rutas de animales y de rescates devuelven 403 si el refugio tiene `verificado: false`.
 
@@ -215,16 +233,19 @@ Content-Type: application/json
 
 ## 6. Arrancar el backend
 
+Requisitos: JDK 21 o superior y PostgreSQL con la base de datos cargada (`database/README.md`).
+
 ```bash
+cp .env.example .env          # en la raíz; rellena DB_USER y DB_PASSWORD
 cd backend
-npm install
-cp .env.example .env
-npm run dev
+./mvnw spring-boot:run        # en Windows: mvnw.cmd spring-boot:run
 ```
 
 Comprobación:
 
 ```bash
-curl http://localhost:3000/api/estado
-# {"ok":true}
+curl http://localhost:8080/api/estado
+# {"ok":true,"servicio":"geoadopt-api","baseDatos":"conectada","fecha":"..."}
 ```
+
+Más detalles en `backend/README.md`.
