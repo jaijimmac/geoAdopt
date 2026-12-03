@@ -1,10 +1,6 @@
 import { useEffect, useState } from 'react'
 import { obtenerEstado } from '../services/api.js'
 
-/**
- * Indicador pequeño que llama a GET /api/estado y muestra si el
- * backend y la base de datos responden.
- */
 export default function EstadoServidor() {
   const [estado, setEstado] = useState({ cargando: true })
 

@@ -1,24 +1,3 @@
--- =====================================================================
--- GeoAdopt · Esquema de la base de datos (PostgreSQL 15 o superior)
---
--- Uso (desde la raíz del repositorio):
---   psql -U postgres -c "DROP DATABASE IF EXISTS geoadopt;"
---   psql -U postgres -c "CREATE DATABASE geoadopt ENCODING 'UTF8' TEMPLATE template0;"
---   psql -U postgres -d geoadopt -f database/schema.sql
---   psql -U postgres -d geoadopt -f database/datos_prueba.sql
---
--- Cambios respecto a la versión MySQL del Sprint 1 (ver docs/cambios.md):
---   * Migrado de MySQL a PostgreSQL: SERIAL/IDENTITY en lugar de
---     AUTO_INCREMENT, TIMESTAMPTZ en lugar de DATETIME, VARCHAR + CHECK
---     en lugar de ENUM y sin ENGINE/CHARSET.
---   * CHECK de FOTO: en MySQL fallaba (error 3823) porque id_reporte e
---     id_animal tienen ON DELETE CASCADE. PostgreSQL sí permite un CHECK
---     sobre columnas con clave ajena en cascada, así que la regla
---     "una foto pertenece a un reporte o a un animal" se mantiene en la BD.
---   * Estados y ubicación alineados con docs/api.md (latitud/longitud y
---     los mismos valores de estado que usa la API).
--- =====================================================================
-
 DROP TABLE IF EXISTS solicitud_adopcion CASCADE;
 DROP TABLE IF EXISTS foto               CASCADE;
 DROP TABLE IF EXISTS animal             CASCADE;
@@ -26,9 +5,7 @@ DROP TABLE IF EXISTS reporte            CASCADE;
 DROP TABLE IF EXISTS refugio            CASCADE;
 DROP TABLE IF EXISTS usuario            CASCADE;
 
--- ---------------------------------------------------------------------
--- USUARIO
--- ---------------------------------------------------------------------
+
 CREATE TABLE usuario (
   id_usuario         INTEGER       GENERATED ALWAYS AS IDENTITY,
   nombre             VARCHAR(100)  NOT NULL,
@@ -43,9 +20,7 @@ CREATE TABLE usuario (
   CONSTRAINT chk_usuario_rol   CHECK (rol IN ('USUARIO', 'REFUGIO', 'ADMIN'))
 );
 
--- ---------------------------------------------------------------------
--- REFUGIO (1:1 con el USUARIO que lo gestiona)
--- ---------------------------------------------------------------------
+
 CREATE TABLE refugio (
   id_refugio     INTEGER        GENERATED ALWAYS AS IDENTITY,
   id_usuario     INTEGER        NOT NULL,
@@ -67,13 +42,10 @@ CREATE TABLE refugio (
     ON UPDATE CASCADE ON DELETE RESTRICT
 );
 
--- ---------------------------------------------------------------------
--- REPORTE (entidad principal)
--- ---------------------------------------------------------------------
 CREATE TABLE reporte (
   id_reporte   INTEGER        GENERATED ALWAYS AS IDENTITY,
-  id_usuario   INTEGER,                       -- NULL = usuario dado de baja (anonimizado, HU-15)
-  id_refugio   INTEGER,                       -- NULL = aún sin refugio asignado
+  id_usuario   INTEGER,
+  id_refugio   INTEGER,
   especie      VARCHAR(50)    NOT NULL,
   descripcion  TEXT,
   latitud      NUMERIC(9, 6)  NOT NULL,
@@ -92,13 +64,11 @@ CREATE TABLE reporte (
     ON UPDATE CASCADE ON DELETE SET NULL
 );
 
--- ---------------------------------------------------------------------
--- ANIMAL
--- ---------------------------------------------------------------------
+
 CREATE TABLE animal (
   id_animal     INTEGER       GENERATED ALWAYS AS IDENTITY,
   id_refugio    INTEGER       NOT NULL,
-  id_reporte    INTEGER,                      -- reporte del que procede (opcional)
+  id_reporte    INTEGER,
   nombre        VARCHAR(100),
   especie       VARCHAR(50)   NOT NULL,
   sexo          VARCHAR(11)   NOT NULL DEFAULT 'DESCONOCIDO',
@@ -120,9 +90,6 @@ CREATE TABLE animal (
     ON UPDATE CASCADE ON DELETE SET NULL
 );
 
--- ---------------------------------------------------------------------
--- FOTO (pertenece a un reporte, a un animal o a ambos)
--- ---------------------------------------------------------------------
 CREATE TABLE foto (
   id_foto     INTEGER       GENERATED ALWAYS AS IDENTITY,
   id_reporte  INTEGER,
@@ -139,9 +106,7 @@ CREATE TABLE foto (
     ON UPDATE CASCADE ON DELETE CASCADE
 );
 
--- ---------------------------------------------------------------------
--- SOLICITUD_ADOPCION
--- ---------------------------------------------------------------------
+
 CREATE TABLE solicitud_adopcion (
   id_solicitud  INTEGER       GENERATED ALWAYS AS IDENTITY,
   id_usuario    INTEGER       NOT NULL,
@@ -162,9 +127,6 @@ CREATE TABLE solicitud_adopcion (
     ON UPDATE CASCADE ON DELETE CASCADE
 );
 
--- ---------------------------------------------------------------------
--- Índices para las FK y filtros más consultados
--- ---------------------------------------------------------------------
 CREATE INDEX idx_reporte_usuario   ON reporte (id_usuario);
 CREATE INDEX idx_reporte_refugio   ON reporte (id_refugio);
 CREATE INDEX idx_reporte_estado    ON reporte (estado);
