@@ -6,7 +6,7 @@
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
         <version>4.1.2</version>
-        <relativePath/> <!-- lookup parent from repository -->
+        <relativePath/>
     </parent>
 
     <groupId>org.example</groupId>
@@ -16,12 +16,10 @@
     <description>Backend de GeoAdopt: API REST con Spring Boot y PostgreSQL</description>
 
     <properties>
-        <!-- Java 21 (LTS): compila igual con un JDK 21 o 25 instalado -->
         <java.version>21</java.version>
     </properties>
 
     <dependencies>
-        <!-- API REST (antes spring-boot-starter-web) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc</artifactId>
@@ -50,7 +48,6 @@
             <optional>true</optional>
         </dependency>
 
-        <!-- Tests -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>

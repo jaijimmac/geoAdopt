@@ -1,4 +1,3 @@
-
 INSERT INTO usuario (nombre, email, password_hash, telefono, rol, cuenta_confirmada) VALUES
 ('Carlos García',     'carlos@gmail.com',    '$2a$10$odyu0X.S02MlBifxYf8PP.6g.UcDICsHNW5eXWe/4YqHRaAC6t6eq', '600123456', 'USUARIO', TRUE),
 ('Laura Martínez',    'laura@gmail.com',     '$2a$10$odyu0X.S02MlBifxYf8PP.6g.UcDICsHNW5eXWe/4YqHRaAC6t6eq', '611234567', 'USUARIO', TRUE),

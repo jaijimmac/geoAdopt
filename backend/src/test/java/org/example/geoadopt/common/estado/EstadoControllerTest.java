@@ -14,11 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-/**
- * Prueba de GET /api/estado sin necesitar PostgreSQL encendido.
- */
 class EstadoControllerTest {
-
     @Test
     void responde200ConOkTrueAunqueNoHayaBaseDatos() throws Exception {
         DataSource sinConexion = mock(DataSource.class);
