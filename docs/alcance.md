@@ -44,5 +44,5 @@ Una tarea solo está **terminada** cuando cumple todo esto:
 | Reglas de negocio en el servidor | Hecho: RN-01, RN-02 y RN-03 |
 | Errores 400/404/409/500 con formato `{ error }` | Hecho |
 | Capas y `.env` | Hecho |
-| Colección de Postman | Hecha (16 peticiones con tests); capturas pendientes de conectar la base de datos de Neon |
+| Colección de Postman | Hecha: 16 peticiones y 37 tests, todos en verde en el Run (`docs/pruebas/`) |
 | Inicio de sesión, entidades relacionadas y conexión con el frontend | Sprint 3 |
