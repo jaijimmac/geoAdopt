@@ -1,4 +1,4 @@
- const VARIANTES = {
+const VARIANTES = {
   primario: {
     base: 'bg-primario text-white border-primario',
     hover: 'hover:bg-primario-oscuro hover:border-primario-oscuro',

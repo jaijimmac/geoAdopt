@@ -8,23 +8,32 @@ Las rutas están diseñadas en [`docs/api.md`](../docs/api.md).
 ```
 backend/
 ├── pom.xml                      ← dependencias (Maven)
-├── mvnw / mvnw.cmd              ← Maven incluido, no hace falta instalarlo
+├── mvnw / mvnw.cmd / .mvn/       ← Maven incluido, no hace falta instalarlo
 └── src/
     ├── main/
     │   ├── java/org/example/geoadopt/
     │   │   ├── GeoAdoptApplication.java   ← punto de entrada
     │   │   ├── user/              ← usuarios y autenticación (HU-01, 02, 15)
     │   │   ├── shelter/           ← refugios (HU-03, 04)
-    │   │   ├── report/            ← reportes y fotos (HU-05 a 08)
+    │   │   ├── report/            ← reportes y fotos (HU-05 a 08) · CRUD hecho en el Sprint 2
+    │   │   │   ├── controller/ReporteController.java   rutas /api/reportes
+    │   │   │   ├── service/ReporteService.java         lógica
+    │   │   │   ├── repository/ReporteRepository.java   acceso a PostgreSQL
+    │   │   │   ├── entity/Reporte.java, Foto.java      tablas reporte y foto
+    │   │   │   ├── dto/                                JSON de entrada y salida
+    │   │   │   └── mapper/ReporteMapper.java           entidad <-> JSON
     │   │   ├── animal/            ← animales en adopción (HU-09 a 11)
     │   │   ├── adoptionrequest/   ← solicitudes de adopción (HU-12, 13)
     │   │   └── common/
     │   │       ├── config/SecurityConfig.java  ← rutas públicas, CORS, bcrypt
+    │   │       ├── error/ManejadorErrores.java ← todos los errores como { "error": "..." }
     │   │       └── estado/EstadoController.java ← GET /api/estado
     │   └── resources/
     │       └── application.properties   ← lee las variables del .env
     └── test/java/org/example/geoadopt/  ← pruebas
 ```
+
+La explicación de cada capa está en [`docs/arquitectura.md`](../docs/arquitectura.md).
 
 Cada módulo se divide en `controller/`, `service/`, `repository/`, `entity/`, `dto/` y `mapper/` a medida que se programe su CRUD (lo explica el `package-info.java` de cada paquete).
 
@@ -51,6 +60,13 @@ curl http://localhost:8080/api/estado
 { "ok": true, "servicio": "geoadopt-api", "baseDatos": "conectada", "fecha": "2026-12-03T14:00:00+01:00" }
 ```
 
+Prueba rápida del CRUD de reportes:
+
+```bash
+curl http://localhost:8080/api/reportes
+curl http://localhost:8080/api/reportes/1
+```
+
 Si PostgreSQL no está encendido, el servidor arranca igualmente y `/api/estado` devuelve `"baseDatos": "sin conexión"`.
 
 En IntelliJ: abre la carpeta `backend/` (o el `pom.xml`) y ejecuta `GeoAdoptApplication`.
@@ -73,6 +89,7 @@ En IntelliJ: abre la carpeta `backend/` (o el `pom.xml`) y ejecuta `GeoAdoptAppl
 | `DB_NAME` | `geoadopt` | Nombre de la base de datos |
 | `DB_USER` | `postgres` | Usuario |
 | `DB_PASSWORD` | `postgres` | Contraseña |
+| `DB_SSLMODE` | `prefer` | `require` para Neon (PostgreSQL en la nube) |
 | `BACKEND_PORT` | `8080` | Puerto de la API |
 | `FRONTEND_URL` | `http://localhost:5173` | Origen permitido por CORS |
 | `JWT_SECRET` | — | Clave para firmar los tokens (HU-02) |

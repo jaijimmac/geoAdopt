@@ -11,17 +11,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * GET /api/estado
- *
- * Ruta pública para comprobar que el servidor está funcionando.
- * Indica además si hay conexión con PostgreSQL, sin hacer fallar la
- * respuesta cuando la base de datos no está disponible.
- */
 @RestController
 @RequestMapping("/api")
 public class EstadoController {
-
     private final DataSource dataSource;
 
     public EstadoController(DataSource dataSource) {

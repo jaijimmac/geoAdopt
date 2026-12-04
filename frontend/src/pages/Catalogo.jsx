@@ -11,7 +11,6 @@ const ESPECIES = [
   { valor: 'otro', texto: 'Otro' },
 ]
 
-
 const ANIMALES_EJEMPLO = [
   { id: 1, nombre: 'Luna', especie: 'Gato', sexo: 'hembra', edadAprox: '2 años', tamano: 'pequeno', vacunado: true, estado: 'disponible', refugio: 'Refugio Patitas · Sevilla', fotos: ['/img/luna.svg'] },
   { id: 2, nombre: 'Rocky', especie: 'Perro', sexo: 'macho', edadAprox: '1 año', tamano: 'mediano', vacunado: true, estado: 'disponible', refugio: 'Refugio Huellas · Córdoba', fotos: ['/img/rocky.svg'] },
@@ -37,7 +36,6 @@ function Muestra({ nombre, children }) {
     </div>
   )
 }
-
 
 function FormularioDemo() {
   const [datos, setDatos] = useState({ email: '', especie: '' })

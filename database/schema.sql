@@ -5,7 +5,6 @@ DROP TABLE IF EXISTS reporte            CASCADE;
 DROP TABLE IF EXISTS refugio            CASCADE;
 DROP TABLE IF EXISTS usuario            CASCADE;
 
-
 CREATE TABLE usuario (
   id_usuario         INTEGER       GENERATED ALWAYS AS IDENTITY,
   nombre             VARCHAR(100)  NOT NULL,
@@ -19,7 +18,6 @@ CREATE TABLE usuario (
   CONSTRAINT uq_usuario_email  UNIQUE (email),
   CONSTRAINT chk_usuario_rol   CHECK (rol IN ('USUARIO', 'REFUGIO', 'ADMIN'))
 );
-
 
 CREATE TABLE refugio (
   id_refugio     INTEGER        GENERATED ALWAYS AS IDENTITY,
@@ -64,7 +62,6 @@ CREATE TABLE reporte (
     ON UPDATE CASCADE ON DELETE SET NULL
 );
 
-
 CREATE TABLE animal (
   id_animal     INTEGER       GENERATED ALWAYS AS IDENTITY,
   id_refugio    INTEGER       NOT NULL,
@@ -96,7 +93,6 @@ CREATE TABLE foto (
   id_animal   INTEGER,
   url         VARCHAR(500)  NOT NULL,
   CONSTRAINT pk_foto             PRIMARY KEY (id_foto),
-  -- En MySQL este CHECK daba error con ON DELETE CASCADE; en PostgreSQL es válido.
   CONSTRAINT chk_foto_pertenece  CHECK (id_reporte IS NOT NULL OR id_animal IS NOT NULL),
   CONSTRAINT fk_foto_reporte FOREIGN KEY (id_reporte)
     REFERENCES reporte (id_reporte)
@@ -105,7 +101,6 @@ CREATE TABLE foto (
     REFERENCES animal (id_animal)
     ON UPDATE CASCADE ON DELETE CASCADE
 );
-
 
 CREATE TABLE solicitud_adopcion (
   id_solicitud  INTEGER       GENERATED ALWAYS AS IDENTITY,

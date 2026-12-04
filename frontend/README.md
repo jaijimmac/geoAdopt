@@ -57,4 +57,4 @@ import Input from './components/Input.jsx'
 <Button variante="primario" cargando={enviando}>Reportar animal</Button>
 ```
 
-Las props de cada componente están explicadas en el comentario de cabecera de su archivo.
+Props principales: `Button` (`variante`, `tamano`, `cargando`, `anchoCompleto`, `disabled`), `Input` y `Select` (`etiqueta`, `error`, `ayuda`, `requerido`; `Select` además `opciones`) y `AnimalCard` (`animal`, `onVerFicha`).
