@@ -33,6 +33,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/estado", "/api/auth/**", "/error").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/animales", "/api/animales/**").permitAll()
+                .requestMatchers("/api/reportes", "/api/reportes/**").permitAll()
                 .anyRequest().authenticated()
             );
         return http.build();

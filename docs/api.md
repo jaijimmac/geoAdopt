@@ -107,6 +107,46 @@ Motivos:
 | POST | `/api/reportes/:id/rechazar` | El refugio rechaza y el reporte pasa al siguiente refugio | `id` en la ruta | 200, 403 o 404 | HU-08, RN-04 |
 | DELETE | `/api/reportes/:id` | El ciudadano cancela su reporte (pasa a `cerrado`, no se borra) | `id` en la ruta | 200, 403 o 404 | HU-06 |
 
+#### CRUD implementado en el Sprint 2
+
+Las cinco operaciones de la entidad principal están programadas y trabajan contra PostgreSQL (tablas `reporte` y `foto`). Código: `backend/src/main/java/org/example/geoadopt/report/`.
+
+| Método | Ruta | Qué hace | Respuesta correcta | Si algo falla |
+|---|---|---|---|---|
+| GET | `/api/reportes` | Lista los reportes, ordenados por id. Filtros opcionales `?estado=enviado` y `?idUsuario=1` | 200 + lista JSON (vacía si no hay) | 400 si el estado no existe |
+| GET | `/api/reportes/:id` | Devuelve un reporte con sus fotos | 200 + objeto JSON | 404 si no existe |
+| POST | `/api/reportes` | Crea un reporte y guarda sus fotos | 201 + reporte creado con su `id` | 400 si los datos no valen |
+| PUT | `/api/reportes/:id` | Modifica `especie` y `descripcion` | 200 + reporte modificado | 400 o 404 |
+| DELETE | `/api/reportes/:id` | Cancela el reporte: pasa a `cerrado` y no se borra la fila | 200 + reporte cancelado | 404 si no existe |
+
+Diferencias con el diseño del Sprint 1, mientras no haya inicio de sesión (llega en el Sprint 3):
+
+- **`idUsuario` va en el cuerpo del POST.** En el Sprint 3 se sacará del token JWT.
+- **`GET /api/reportes` lista todos los reportes.** Se puede filtrar por usuario con `?idUsuario=`. En el Sprint 3 solo mostrará los del usuario autenticado.
+- **Las rutas `/api/reportes/**` son públicas** (`SecurityConfig`). Los códigos 401 y 403 llegan en el Sprint 3.
+
+Cuerpo de `POST /api/reportes`:
+
+```json
+{
+  "idUsuario": 1,
+  "especie": "Perro",
+  "descripcion": "Perro mediano de pelo marrón, parece herido en una pata",
+  "latitud": 37.3891,
+  "longitud": -5.9845,
+  "fotos": ["https://geoadopt.es/fotos/reporte-nuevo.jpg"]
+}
+```
+
+Cuerpo de `PUT /api/reportes/:id`:
+
+```json
+{
+  "especie": "Perro",
+  "descripcion": "Perro mediano, cojea de la pata trasera izquierda"
+}
+```
+
 ### 3.4 Animales
 
 | Método | Ruta | Qué hace | Qué recibe | Devuelve | HU / RN |
