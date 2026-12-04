@@ -3,6 +3,7 @@
 | Archivo | Contenido |
 |---|---|
 | `GeoAdopt_corregido.pdf` | Documento principal corregido, con la tabla de cambios al principio |
+| [`alcance.md`](alcance.md) | Objetivos medibles, MoSCoW y Definition of Done |
 | [`api.md`](api.md) | Diseño de la API REST: elección del backend, convenciones, rutas, ejemplos JSON |
 | [`arquitectura.md`](arquitectura.md) | Capas del backend, recorrido de una petición y configuración en `.env` |
 | [`pruebas/`](pruebas/) | Colección y entorno de Postman, tests y capturas de cada petición |
