@@ -8,7 +8,7 @@ Las rutas están diseñadas en [`docs/api.md`](../docs/api.md).
 ```
 backend/
 ├── pom.xml                      ← dependencias (Maven)
-├── mvnw / mvnw.cmd              ← Maven incluido, no hace falta instalarlo
+├── mvnw / mvnw.cmd / .mvn/       ← Maven incluido, no hace falta instalarlo
 └── src/
     ├── main/
     │   ├── java/org/example/geoadopt/
@@ -26,11 +26,14 @@ backend/
     │   │   ├── adoptionrequest/   ← solicitudes de adopción (HU-12, 13)
     │   │   └── common/
     │   │       ├── config/SecurityConfig.java  ← rutas públicas, CORS, bcrypt
+    │   │       ├── error/ManejadorErrores.java ← todos los errores como { "error": "..." }
     │   │       └── estado/EstadoController.java ← GET /api/estado
     │   └── resources/
     │       └── application.properties   ← lee las variables del .env
     └── test/java/org/example/geoadopt/  ← pruebas
 ```
+
+La explicación de cada capa está en [`docs/arquitectura.md`](../docs/arquitectura.md).
 
 Cada módulo se divide en `controller/`, `service/`, `repository/`, `entity/`, `dto/` y `mapper/` a medida que se programe su CRUD (lo explica el `package-info.java` de cada paquete).
 
