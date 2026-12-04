@@ -56,15 +56,31 @@ Motivos:
 | 404 | No existe el recurso |
 | 409 | Se incumple una regla de negocio (límites, capacidad, adopción en trámite…) |
 
-**Formato de error** (igual en toda la API):
+**Formato de error** (igual en toda la API; lo genera `common/error/ManejadorErrores.java`):
+
+```json
+{ "error": "Mensaje que se entiende" }
+```
+
+Cuando fallan varios campos de la petición se añade `detalles` con uno por campo:
 
 ```json
 {
-  "error": "CODIGO_DEL_ERROR",
-  "mensaje": "Explicación legible",
-  "detalles": []
+  "error": "Datos no válidos: especie: es obligatoria, latitud: es obligatoria (RN-02)",
+  "detalles": ["especie: es obligatoria", "latitud: es obligatoria (RN-02)"]
 }
 ```
+
+| Situación | Código | Ejemplo de `error` |
+|---|---|---|
+| Faltan datos, valores fuera de rango o no se cumple RN-02 | 400 | `Todo reporte necesita ubicación y al menos una foto (RN-02)` |
+| JSON mal formado o tipo incorrecto (`"latitud": "abc"`) | 400 | `El cuerpo de la petición no es un JSON válido o algún dato tiene un tipo incorrecto` |
+| Id que no es un número (`/api/reportes/abc`) | 400 | `El parámetro 'id' debe ser un número` |
+| No existe el recurso | 404 | `Reporte no encontrado` |
+| Choca con el estado de los datos (RN-01, reporte cerrado…) | 409 | `Ya tienes 3 reportes abiertos. Cierra alguno para crear otro (RN-01)` |
+| Fallo inesperado | 500 | `Error interno del servidor` (el detalle solo se escribe en el log del servidor) |
+
+Los errores de PostgreSQL (claves ajenas, CHECK) nunca se envían tal cual: se responde 409 con un mensaje genérico y el detalle queda en el log.
 
 ---
 
@@ -147,6 +163,26 @@ Cuerpo de `PUT /api/reportes/:id`:
 }
 ```
 
+#### Reglas de negocio programadas (Sprint 2)
+
+Las reglas se comprueban en el servidor, en `report/service/ReporteService.java`, aunque el formulario también lo haga: con Postman cualquiera puede saltarse el frontend.
+
+| Ruta | Regla | Qué comprueba la API | Si no se cumple |
+|---|---|---|---|
+| POST `/api/reportes` | Datos obligatorios | `idUsuario`, `especie`, `latitud` y `longitud` presentes y en rango; el usuario existe | 400 |
+| POST `/api/reportes` | **RN-02** | Ubicación (`latitud`, `longitud`) y al menos una URL en `fotos` | 400 + `...al menos una foto (RN-02)` |
+| POST `/api/reportes` | **RN-01** | El usuario no tiene ya 3 reportes abiertos (`enviado`, `asignado` o `en_rescate`) | 409 + `Ya tienes 3 reportes abiertos... (RN-01)` |
+| POST `/api/reportes` | **RN-03** | Busca el refugio **verificado** más cercano (fórmula de Haversine) con plazas libres (animales no adoptados < `capacidad_max`). Si lo hay, el reporte queda `asignado` a ese refugio; si no, queda `enviado` sin refugio | — (no es un error) |
+| PUT `/api/reportes/:id` | Datos obligatorios | `especie` presente | 400 |
+| PUT `/api/reportes/:id` | Modificable | Solo mientras el reporte esté `enviado` o `asignado` (antes del rescate) | 409 |
+| DELETE `/api/reportes/:id` | Cancelable | No se cancela un reporte `cerrado` ni `rescatado` | 409 |
+| GET `/api/reportes` | Filtro válido | `estado` debe ser uno de los cinco estados | 400 |
+| GET, PUT, DELETE `/:id` | Existe | El reporte existe y el id es un número | 404 / 400 |
+
+> **Cambio respecto al diseño del Sprint 1.** El PUT se permite también en estado `asignado`, porque con RN-03 casi todos los reportes nuevos pasan a `asignado` en el momento de crearse.
+>
+> **Pendiente para el Sprint 3:** vincular un reporte a otro existente a menos de 100 m en las últimas 48 h (HU-05), RN-04 (reasignación a las 24 h) y RN-08 (privacidad), que dependen del inicio de sesión y del rol del refugio.
+
 ### 3.4 Animales
 
 | Método | Ruta | Qué hace | Qué recibe | Devuelve | HU / RN |
@@ -190,73 +226,53 @@ Si PostgreSQL no responde, la ruta sigue devolviendo 200 con `"baseDatos": "sin 
 
 ## 4. Ejemplos JSON: `POST /api/reportes`
 
+Respuestas reales de la API con los datos de `database/datos_prueba.sql`.
+
 **Petición**
 
 ```http
 POST /api/reportes
-Authorization: Bearer <token>
 Content-Type: application/json
 ```
 
 ```json
 {
-  "especie": "perro",
+  "idUsuario": 1,
+  "especie": "Perro",
   "descripcion": "Perro mediano de pelo marrón, parece herido en una pata",
   "latitud": 37.3891,
   "longitud": -5.9845,
-  "fotos": [
-    "https://almacenamiento.ejemplo.eu/reportes/foto1.jpg"
-  ]
+  "fotos": ["https://geoadopt.es/fotos/reporte-nuevo.jpg"]
 }
 ```
 
-**Respuesta 201** (reporte creado y asignado al refugio más cercano con plazas, RN-03)
+**Respuesta 201** (reporte creado y asignado al refugio más cercano con plazas, RN-03: el 1, Refugio Patitas de Sevilla)
 
 ```json
 {
-  "id": 12,
-  "idUsuario": 5,
-  "idRefugio": 3,
-  "especie": "perro",
+  "id": 10,
+  "idUsuario": 1,
+  "idRefugio": 1,
+  "especie": "Perro",
   "descripcion": "Perro mediano de pelo marrón, parece herido en una pata",
   "latitud": 37.3891,
   "longitud": -5.9845,
   "estado": "asignado",
-  "fecha": "2026-11-23T10:15:00Z",
-  "fotos": [
-    "https://almacenamiento.ejemplo.eu/reportes/foto1.jpg"
-  ]
+  "fecha": "2026-12-04T14:30:00.123+01:00",
+  "fotos": ["https://geoadopt.es/fotos/reporte-nuevo.jpg"]
 }
 ```
 
-**Respuesta 200** (ya existía un reporte a menos de 100 m en las últimas 48 h: se vincula al existente, HU-05)
+**Respuesta 400** (sin fotos, RN-02)
 
 ```json
-{
-  "id": 9,
-  "vinculado": true,
-  "estado": "asignado",
-  "mensaje": "Ya existe un reporte cercano. Se ha vinculado al existente."
-}
+{ "error": "Todo reporte necesita ubicación y al menos una foto (RN-02)" }
 ```
 
-**Respuesta 400** (falta la foto o la ubicación, RN-02)
+**Respuesta 409** (Ana, `idUsuario` 10, ya tiene 3 reportes abiertos, RN-01)
 
 ```json
-{
-  "error": "VALIDACION",
-  "mensaje": "Todo reporte necesita ubicación y al menos una foto",
-  "detalles": ["fotos: se requiere al menos 1"]
-}
-```
-
-**Respuesta 409** (el usuario ya tiene 3 reportes abiertos, RN-01)
-
-```json
-{
-  "error": "LIMITE_REPORTES",
-  "mensaje": "Ya tienes 3 reportes abiertos. Cierra alguno para crear otro."
-}
+{ "error": "Ya tienes 3 reportes abiertos. Cierra alguno para crear otro (RN-01)" }
 ```
 
 ---
