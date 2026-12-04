@@ -1,7 +1,10 @@
 package org.example.geoadopt.report.service;
 
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 
+import org.example.geoadopt.common.error.ApiException;
 import org.example.geoadopt.report.dto.ReporteRequest;
 import org.example.geoadopt.report.dto.ReporteResponse;
 import org.example.geoadopt.report.dto.ReporteUpdateRequest;
@@ -9,13 +12,19 @@ import org.example.geoadopt.report.entity.EstadoReporte;
 import org.example.geoadopt.report.entity.Reporte;
 import org.example.geoadopt.report.mapper.ReporteMapper;
 import org.example.geoadopt.report.repository.ReporteRepository;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class ReporteService {
+    static final int MAX_REPORTES_ABIERTOS = 3;
+
+    static final Set<EstadoReporte> ESTADOS_ABIERTOS =
+            EnumSet.of(EstadoReporte.ENVIADO, EstadoReporte.ASIGNADO, EstadoReporte.EN_RESCATE);
+
+    static final Set<EstadoReporte> ESTADOS_MODIFICABLES =
+            EnumSet.of(EstadoReporte.ENVIADO, EstadoReporte.ASIGNADO);
+
     private final ReporteRepository repositorio;
     private final ReporteMapper mapper;
 
@@ -30,7 +39,8 @@ public class ReporteService {
         if (estadoTexto != null && !estadoTexto.isBlank()) {
             estado = EstadoReporte.desdeTexto(estadoTexto);
             if (estado == null) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Estado no válido: " + estadoTexto);
+                throw ApiException.peticionIncorrecta("Estado no válido: '" + estadoTexto
+                        + "'. Valores posibles: enviado, asignado, en_rescate, rescatado, cerrado");
             }
         }
 
@@ -54,14 +64,38 @@ public class ReporteService {
 
     @Transactional
     public ReporteResponse crear(ReporteRequest datos) {
+        if (!repositorio.existeUsuario(datos.idUsuario())) {
+            throw ApiException.peticionIncorrecta("No existe ningún usuario con id " + datos.idUsuario());
+        }
+
+        if (datos.fotos() == null || datos.fotos().isEmpty()) {
+            throw ApiException.peticionIncorrecta("Todo reporte necesita ubicación y al menos una foto (RN-02)");
+        }
+
+        long abiertos = repositorio.countByIdUsuarioAndEstadoIn(datos.idUsuario(), ESTADOS_ABIERTOS);
+        if (abiertos >= MAX_REPORTES_ABIERTOS) {
+            throw ApiException.conflicto("Ya tienes " + MAX_REPORTES_ABIERTOS
+                    + " reportes abiertos. Cierra alguno para crear otro (RN-01)");
+        }
+
         Reporte reporte = mapper.aEntidad(datos);
-        reporte.setEstado(EstadoReporte.ENVIADO);
+
+        repositorio.buscarRefugioMasCercanoConPlazas(datos.latitud(), datos.longitud())
+                .ifPresentOrElse(idRefugio -> {
+                    reporte.setIdRefugio(idRefugio);
+                    reporte.setEstado(EstadoReporte.ASIGNADO);
+                }, () -> reporte.setEstado(EstadoReporte.ENVIADO));
+
         return mapper.aRespuesta(repositorio.save(reporte));
     }
 
     @Transactional
     public ReporteResponse modificar(Integer id, ReporteUpdateRequest datos) {
         Reporte reporte = buscar(id);
+        if (!ESTADOS_MODIFICABLES.contains(reporte.getEstado())) {
+            throw ApiException.conflicto("El reporte está '" + reporte.getEstado().texto()
+                    + "': solo se puede modificar mientras esté enviado o asignado");
+        }
         mapper.actualizar(reporte, datos);
         return mapper.aRespuesta(repositorio.save(reporte));
     }
@@ -69,12 +103,18 @@ public class ReporteService {
     @Transactional
     public ReporteResponse cancelar(Integer id) {
         Reporte reporte = buscar(id);
+        if (reporte.getEstado() == EstadoReporte.CERRADO) {
+            throw ApiException.conflicto("El reporte ya está cerrado");
+        }
+        if (reporte.getEstado() == EstadoReporte.RESCATADO) {
+            throw ApiException.conflicto("No se puede cancelar un reporte cuyo animal ya ha sido rescatado");
+        }
         reporte.setEstado(EstadoReporte.CERRADO);
         return mapper.aRespuesta(repositorio.save(reporte));
     }
 
     private Reporte buscar(Integer id) {
         return repositorio.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Reporte no encontrado"));
+                .orElseThrow(() -> ApiException.noEncontrado("Reporte no encontrado"));
     }
 }
