@@ -6,6 +6,8 @@
 .vscode/
 
 backend/target/
+config/
+backend/config/
 backend/.mvn/wrapper/maven-wrapper.jar
 
 node_modules/

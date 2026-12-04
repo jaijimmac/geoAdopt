@@ -258,7 +258,7 @@ Content-Type: application/json
   "latitud": 37.3891,
   "longitud": -5.9845,
   "estado": "asignado",
-  "fecha": "2026-12-04T14:30:00.123+01:00",
+  "fecha": "2026-12-04T15:18:34.009+01:00",
   "fotos": ["https://geoadopt.es/fotos/reporte-nuevo.jpg"]
 }
 ```

@@ -8,7 +8,7 @@ La guía del sprint propone Thunder Client. El equipo usa **Postman** (aplicaci�
 |---|---|
 | `geoadopt.postman_collection.json` | Colección **GeoAdopt**, con las carpetas *Estado* y *Reportes* y 16 peticiones con tests |
 | `local.postman_environment.json` | Entorno **local** con la variable `baseUrl` = `http://localhost:8080` |
-| `capturas/` | Una captura por petición y otra de la ejecución completa (Run) |
+| `capturas/` | Una captura por petición y dos de la ejecución completa (Run) |
 
 ## Cómo ejecutarla
 
@@ -48,6 +48,31 @@ Cada ruta tiene al menos un caso correcto y un caso de error.
 
 ## Capturas
 
-Las capturas se hacen con la API conectada a la base de datos de prueba y se guardan en `capturas/` con el número de la petición (`01-listar-reportes.png`…). `capturas/00-run-coleccion.png` es la ejecución completa de la colección.
+Hechas el 4 de diciembre de 2026 con el backend conectado a la base de datos de Neon, recién cargada con `schema.sql` y `datos_prueba.sql`. Cada captura muestra la petición, el código de respuesta, el JSON devuelto y el número de tests que pasan.
 
-> **Pendiente:** las capturas se añadirán cuando la base de datos (Neon) esté disponible. Sin base de datos, la API responde 500 en las rutas de reportes.
+| Petición | Código | Captura |
+|---|---|---|
+| Estado del servidor | 200 | [`00-estado-servidor.png`](capturas/00-estado-servidor.png) |
+| 01 Listar reportes | 200 | [`01-listar-reportes.png`](capturas/01-listar-reportes.png) |
+| 02 Listar con estado no válido | 400 | [`02-listar-estado-no-valido.png`](capturas/02-listar-estado-no-valido.png) |
+| 03 Obtener reporte 1 | 200 | [`03-obtener-reporte-1.png`](capturas/03-obtener-reporte-1.png) |
+| 04 Obtener reporte que no existe | 404 | [`04-obtener-reporte-no-existe.png`](capturas/04-obtener-reporte-no-existe.png) |
+| 05 Obtener con id no numérico | 400 | [`05-obtener-reporte-id-no-numerico.png`](capturas/05-obtener-reporte-id-no-numerico.png) |
+| 06 Crear reporte (RN-03: asignado al refugio 1) | 201 | [`06-crear-reporte.png`](capturas/06-crear-reporte.png) |
+| 07 Crear sin fotos (RN-02) | 400 | [`07-crear-sin-fotos-rn02.png`](capturas/07-crear-sin-fotos-rn02.png) |
+| 08 Crear con 3 abiertos (RN-01) | 409 | [`08-crear-tres-abiertos-rn01.png`](capturas/08-crear-tres-abiertos-rn01.png) |
+| 09 Crear sin datos obligatorios | 400 | [`09-crear-sin-datos-obligatorios.png`](capturas/09-crear-sin-datos-obligatorios.png) |
+| 10 Modificar reporte nuevo | 200 | [`10-modificar-reporte.png`](capturas/10-modificar-reporte.png) |
+| 11 Modificar reporte que no existe | 404 | [`11-modificar-no-existe.png`](capturas/11-modificar-no-existe.png) |
+| 12 Modificar reporte en rescate | 409 | [`12-modificar-en-rescate.png`](capturas/12-modificar-en-rescate.png) |
+| 13 Cancelar reporte nuevo | 200 | [`13-cancelar-reporte.png`](capturas/13-cancelar-reporte.png) |
+| 14 Cancelar reporte ya cerrado | 409 | [`14-cancelar-ya-cerrado.png`](capturas/14-cancelar-ya-cerrado.png) |
+| 15 Cancelar reporte que no existe | 404 | [`15-cancelar-no-existe.png`](capturas/15-cancelar-no-existe.png) |
+
+### Ejecución completa (Run)
+
+Resultado: **16 peticiones, 37 tests, 37 correctos, 0 fallos y 0 errores** (entorno `local`).
+
+![Run de la colección, inicio](capturas/run-coleccion-1.png)
+
+![Run de la colección, final](capturas/run-coleccion-2.png)
