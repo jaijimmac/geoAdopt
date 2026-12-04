@@ -1,3 +1,4 @@
+BEGIN;
 
 INSERT INTO usuario (nombre, email, password_hash, telefono, rol, cuenta_confirmada) VALUES
 ('Carlos García',     'carlos@gmail.com',    '$2a$10$odyu0X.S02MlBifxYf8PP.6g.UcDICsHNW5eXWe/4YqHRaAC6t6eq', '600123456', 'USUARIO', TRUE),
@@ -25,7 +26,10 @@ INSERT INTO reporte (id_usuario, id_refugio, especie, descripcion, latitud, long
 (1, 2,    'Perro',  'Cachorro encontrado sin collar.',           37.880100, -4.790200, 'RESCATADO'),
 (2, 4,    'Gato',   'Gato abandonado junto a una carretera.',    37.170500, -3.605000, 'EN_RESCATE'),
 (1, 3,    'Conejo', 'Conejo encontrado en una zona rural.',      36.730000, -4.430000, 'CERRADO'),
-(9, 2,    'Perro',  'Perro atado a una farola desde ayer.',      37.885000, -4.770000, 'ASIGNADO');
+(9, 2,    'Perro',  'Perro atado a una farola desde ayer.',      37.885000, -4.770000, 'ASIGNADO'),
+(10, NULL, 'Gato',  'Gata con crías en un solar.',               37.380000, -5.990000, 'ENVIADO'),
+(10, 1,    'Perro', 'Perro desorientado en la rotonda.',         37.395000, -5.980000, 'ASIGNADO'),
+(10, 1,    'Perro', 'Perra con collar sin chapa.',               37.400000, -5.970000, 'EN_RESCATE');
 
 INSERT INTO animal (id_refugio, id_reporte, nombre, especie, sexo, edad_aprox, tamano, estado_salud, vacunado, estado) VALUES
 (1, 2,    'Luna',  'Gato',   'HEMBRA', '2 años',  'PEQUENO', 'Buena salud',                       TRUE,  'DISPONIBLE'),
@@ -42,6 +46,9 @@ INSERT INTO foto (id_reporte, id_animal, url) VALUES
 (4,    NULL, 'https://geoadopt.es/fotos/reporte4.jpg'),
 (5,    3,    'https://geoadopt.es/fotos/nube.jpg'),
 (6,    NULL, 'https://geoadopt.es/fotos/reporte6.jpg'),
+(7,    NULL, 'https://geoadopt.es/fotos/reporte7.jpg'),
+(8,    NULL, 'https://geoadopt.es/fotos/reporte8.jpg'),
+(9,    NULL, 'https://geoadopt.es/fotos/reporte9.jpg'),
 (NULL, 1,    'https://geoadopt.es/fotos/luna2.jpg'),
 (NULL, 2,    'https://geoadopt.es/fotos/rocky2.jpg'),
 (NULL, 3,    'https://geoadopt.es/fotos/nube2.jpg'),
