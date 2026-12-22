@@ -5,14 +5,19 @@ import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.example.geoadopt.shelter.entity.Refugio;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.PrePersist;
@@ -29,8 +34,9 @@ public class Reporte {
     @Column(name = "id_usuario")
     private Integer idUsuario;
 
-    @Column(name = "id_refugio")
-    private Integer idRefugio;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_refugio")
+    private Refugio refugio;
 
     @Column(name = "especie", nullable = false, length = 50)
     private String especie;
@@ -78,8 +84,8 @@ public class Reporte {
     public Integer getIdUsuario() { return idUsuario; }
     public void setIdUsuario(Integer idUsuario) { this.idUsuario = idUsuario; }
 
-    public Integer getIdRefugio() { return idRefugio; }
-    public void setIdRefugio(Integer idRefugio) { this.idRefugio = idRefugio; }
+    public Refugio getRefugio() { return refugio; }
+    public void setRefugio(Refugio refugio) { this.refugio = refugio; }
 
     public String getEspecie() { return especie; }
     public void setEspecie(String especie) { this.especie = especie; }

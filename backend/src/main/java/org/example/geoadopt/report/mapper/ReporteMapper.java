@@ -5,13 +5,14 @@ import org.example.geoadopt.report.dto.ReporteResponse;
 import org.example.geoadopt.report.dto.ReporteUpdateRequest;
 import org.example.geoadopt.report.entity.Foto;
 import org.example.geoadopt.report.entity.Reporte;
+import org.example.geoadopt.shelter.entity.Refugio;
 import org.springframework.stereotype.Component;
 
 @Component
 public class ReporteMapper {
-    public Reporte aEntidad(ReporteRequest datos) {
+    public Reporte aEntidad(ReporteRequest datos, Integer idUsuario) {
         Reporte reporte = new Reporte();
-        reporte.setIdUsuario(datos.idUsuario());
+        reporte.setIdUsuario(idUsuario);
         reporte.setEspecie(datos.especie().trim());
         reporte.setDescripcion(limpiar(datos.descripcion()));
         reporte.setLatitud(datos.latitud());
@@ -28,10 +29,12 @@ public class ReporteMapper {
     }
 
     public ReporteResponse aRespuesta(Reporte reporte) {
+        Refugio refugio = reporte.getRefugio();
         return new ReporteResponse(
                 reporte.getId(),
                 reporte.getIdUsuario(),
-                reporte.getIdRefugio(),
+                refugio == null ? null : refugio.getId(),
+                refugio == null ? null : refugio.getNombre(),
                 reporte.getEspecie(),
                 reporte.getDescripcion(),
                 reporte.getLatitud(),

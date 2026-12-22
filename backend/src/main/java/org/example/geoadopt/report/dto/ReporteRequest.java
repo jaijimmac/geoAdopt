@@ -11,9 +11,6 @@ import jakarta.validation.constraints.Size;
 
 public record ReporteRequest(
 
-        @NotNull(message = "es obligatorio")
-        Integer idUsuario,
-
         @NotBlank(message = "es obligatoria")
         @Size(max = 50, message = "no puede superar 50 caracteres")
         String especie,

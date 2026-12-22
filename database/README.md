@@ -23,6 +23,13 @@ Con pgAdmin: crea la base de datos `geoadopt`, abre **Query Tool**, carga `schem
 
 `schema.sql` borra y vuelve a crear las tablas, así que se puede ejecutar varias veces.
 
+Sin `psql`, el backend puede hacer lo mismo en la base de datos del `.env` (**borra todo lo que haya en ella**):
+
+```bash
+cd backend
+./mvnw spring-boot:run -Dspring-boot.run.profiles=seed
+```
+
 Usuarios de prueba: todos tienen la contraseña `Geoadopt123` (guardada con bcrypt). Por ejemplo `admin@geoadopt.es` (ADMIN), `patitas@gmail.com` (REFUGIO) o `carlos@gmail.com` (USUARIO).
 
 ## Generar el diagrama

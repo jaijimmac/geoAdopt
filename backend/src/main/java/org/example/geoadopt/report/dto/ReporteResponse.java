@@ -8,6 +8,7 @@ public record ReporteResponse(
         Integer id,
         Integer idUsuario,
         Integer idRefugio,
+        String nombreRefugio,
         String especie,
         String descripcion,
         BigDecimal latitud,

@@ -8,6 +8,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -44,8 +45,15 @@ public class ManejadorErrores {
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ErrorRespuesta> parametroIncorrecto(MethodArgumentTypeMismatchException e) {
+        boolean esBooleano = e.getRequiredType() == Boolean.class;
         return responder(HttpStatus.BAD_REQUEST,
-                new ErrorRespuesta("El parámetro '" + e.getName() + "' debe ser un número"));
+                new ErrorRespuesta("El parámetro '" + e.getName() + "' debe ser "
+                        + (esBooleano ? "true o false" : "un número")));
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ErrorRespuesta> sinPermiso(AccessDeniedException e) {
+        return responder(HttpStatus.FORBIDDEN, new ErrorRespuesta("No tienes permiso"));
     }
 
     @ExceptionHandler(NoResourceFoundException.class)
