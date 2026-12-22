@@ -18,6 +18,14 @@ public class ApiException extends RuntimeException {
         return new ApiException(HttpStatus.BAD_REQUEST, mensaje);
     }
 
+    public static ApiException noAutenticado(String mensaje) {
+        return new ApiException(HttpStatus.UNAUTHORIZED, mensaje);
+    }
+
+    public static ApiException sinPermiso() {
+        return new ApiException(HttpStatus.FORBIDDEN, "No tienes permiso");
+    }
+
     public static ApiException noEncontrado(String mensaje) {
         return new ApiException(HttpStatus.NOT_FOUND, mensaje);
     }

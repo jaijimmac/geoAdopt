@@ -30,8 +30,8 @@ geoAdopt/
 Requisitos: JDK 21+, Node.js 20.19+ y PostgreSQL 15+.
 
 ```bash
-# 1. Variables de entorno
-.env            
+# 1. Variables de entorno: copia el ejemplo y rellena DB_PASSWORD y JWT_SECRET (mínimo 32 caracteres)
+cp .env.example .env
 
 # 2. Base de datos
 psql -U postgres -c "CREATE DATABASE geoadopt ENCODING 'UTF8' TEMPLATE template0;"
@@ -49,6 +49,25 @@ npm run dev
 ```
 
 Comprobación: <http://localhost:8080/api/estado> devuelve `{"ok":true, ...}` y el frontend muestra "API y BD activas" arriba a la derecha.
+
+## Usuarios de prueba
+
+Todos tienen la contraseña `Geoadopt123`:
+
+| Email | Rol | Qué ve en el listado |
+|---|---|---|
+| `carlos@gmail.com` | Usuario | Sus reportes |
+| `patitas@gmail.com` | Refugio | Los reportes asignados a Refugio Patitas |
+| `admin@geoadopt.es` | Administrador | Todos los reportes |
+
+Para vaciar la base de datos del `.env` y volver a cargar los datos de prueba, sin necesidad de `psql`:
+
+```bash
+cd backend
+./mvnw spring-boot:run -Dspring-boot.run.profiles=seed
+```
+
+**Borra todo lo que haya en esa base de datos.** En PowerShell: `.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=seed"`.
 
 ## Forma de trabajo
 

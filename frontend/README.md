@@ -19,11 +19,15 @@ frontend/
     │   ├── Input.jsx           con etiqueta, ayuda y error
     │   ├── Select.jsx          con etiqueta, ayuda y error
     │   ├── AnimalCard.jsx      tarjeta de animal (HU-10)
+    │   ├── ReporteCard.jsx     tarjeta de reporte (HU-06)
     │   └── EstadoServidor.jsx  llama a GET /api/estado
     ├── pages/
-    │   └── Catalogo.jsx    ← catálogo de componentes
+    │   ├── Login.jsx       ← inicio de sesión (HU-02)
+    │   ├── Reportes.jsx    ← listado protegido con filtro por estado (HU-06)
+    │   └── Catalogo.jsx    ← catálogo de componentes (en /catalogo)
     └── services/
-        └── api.js          ← llamadas al backend
+        ├── api.js          ← llamadas al backend (añade el token)
+        └── sesion.js       ← guarda y borra la sesión en sessionStorage
 ```
 
 ## Cómo arrancarlo
@@ -36,9 +40,19 @@ npm install
 npm run dev
 ```
 
-Abre <http://localhost:5173>. Verás el catálogo de componentes y, arriba a la derecha, si el backend responde (`GET /api/estado`).
+Abre <http://localhost:5173>. Verás el inicio de sesión (usuarios de prueba en el README de la raíz) y, arriba a la derecha, si el backend responde (`GET /api/estado`).
 
 Para que el indicador salga en verde, arranca también el backend (ver `backend/README.md`). En desarrollo, Vite redirige las peticiones `/api/...` a `http://localhost:8080` (se puede cambiar con `VITE_API_URL` en el `.env` de la raíz).
+
+El catálogo de componentes está en <http://localhost:5173/catalogo>.
+
+## Pantallas
+
+| Inicio de sesión con error (401) | Listado protegido |
+|---|---|
+| ![Login](../docs/capturas/sprint3-login-error.jpg) | ![Listado](../docs/capturas/sprint3-listado-reportes.jpg) |
+
+Si el token falta, no es válido o ha caducado, se vuelve al inicio de sesión.
 
 ## Otros comandos
 

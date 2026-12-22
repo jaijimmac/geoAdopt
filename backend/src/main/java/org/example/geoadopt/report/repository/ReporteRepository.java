@@ -7,23 +7,22 @@ import java.util.Optional;
 
 import org.example.geoadopt.report.entity.EstadoReporte;
 import org.example.geoadopt.report.entity.Reporte;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-public interface ReporteRepository extends JpaRepository<Reporte, Integer> {
-    List<Reporte> findAllByOrderByIdAsc();
+public interface ReporteRepository extends JpaRepository<Reporte, Integer>, JpaSpecificationExecutor<Reporte> {
+    @Override
+    @EntityGraph(attributePaths = {"refugio", "fotos"})
+    List<Reporte> findAll(Specification<Reporte> filtro, Sort orden);
 
-    List<Reporte> findByEstadoOrderByIdAsc(EstadoReporte estado);
-
-    List<Reporte> findByIdUsuarioOrderByIdAsc(Integer idUsuario);
-
-    List<Reporte> findByIdUsuarioAndEstadoOrderByIdAsc(Integer idUsuario, EstadoReporte estado);
+    boolean existsByRefugioIdAndEstadoIn(Integer idRefugio, Collection<EstadoReporte> estados);
 
     long countByIdUsuarioAndEstadoIn(Integer idUsuario, Collection<EstadoReporte> estados);
-
-    @Query(value = "SELECT EXISTS (SELECT 1 FROM usuario WHERE id_usuario = :id)", nativeQuery = true)
-    boolean existeUsuario(@Param("id") Integer idUsuario);
 
     @Query(value = """
             SELECT r.id_refugio

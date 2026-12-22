@@ -63,8 +63,10 @@ curl http://localhost:8080/api/estado
 Prueba rápida del CRUD de reportes:
 
 ```bash
-curl http://localhost:8080/api/reportes
-curl http://localhost:8080/api/reportes/1
+# 1. Iniciar sesión y copiar el token de la respuesta
+curl -X POST http://localhost:8080/api/auth/login -H "Content-Type: application/json" -d '{"email":"carlos@gmail.com","password":"Geoadopt123"}'
+# 2. Usarlo en las rutas protegidas
+curl http://localhost:8080/api/reportes -H "Authorization: Bearer <token>"
 ```
 
 Si PostgreSQL no está encendido, el servidor arranca igualmente y `/api/estado` devuelve `"baseDatos": "sin conexión"`.
@@ -78,6 +80,9 @@ En IntelliJ: abre la carpeta `backend/` (o el `pom.xml`) y ejecuta `GeoAdoptAppl
 ```
 
 - `GeoAdoptApplicationTests` comprueba que la aplicación arranca.
+- `SeguridadTest` comprueba el registro, el login y los 401 y 403.
+- `ReporteServiceTest` y `RefugioServiceTest` comprueban las reglas de negocio y los permisos.
+- `ApiIntegracionTest` recorre la API con los scripts de `database/` en una base de datos en memoria (H2). Las pruebas no usan la base de datos del `.env`.
 - `EstadoControllerTest` comprueba que `GET /api/estado` responde 200 con `"ok": true`.
 
 ## Variables de entorno
@@ -92,4 +97,4 @@ En IntelliJ: abre la carpeta `backend/` (o el `pom.xml`) y ejecuta `GeoAdoptAppl
 | `DB_SSLMODE` | `prefer` | `require` para Neon (PostgreSQL en la nube) |
 | `BACKEND_PORT` | `8080` | Puerto de la API |
 | `FRONTEND_URL` | `http://localhost:5173` | Origen permitido por CORS |
-| `JWT_SECRET` | — | Clave para firmar los tokens (HU-02) |
+| `JWT_SECRET` | — | Clave para firmar los tokens (HU-02). Obligatoria, mínimo 32 caracteres: sin ella la API no arranca |

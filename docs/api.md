@@ -33,7 +33,7 @@ Motivos:
 ## 2. Convenciones de la API
 
 - **Base:** `/api`. Formato **JSON** en peticiones y respuestas.
-- **Autenticación:** cabecera `Authorization: Bearer <token>` (JWT). Las rutas públicas son `/api/estado`, `/api/auth/*` y la búsqueda de animales.
+- **Autenticación:** cabecera `Authorization: Bearer <token>` (JWT). El token se obtiene en `/api/auth/login` y caduca a las 2 horas. Las rutas públicas están en la tabla de permisos.
 - **Roles** (campo `rol` de `USUARIO`): `usuario` (ciudadano y adoptante), `refugio` y `admin`. Los permisos se comprueban siempre en el servidor.
 - **Ubicación:** `latitud` y `longitud` (números decimales).
 - **Fotos:** no se envían en el JSON. La app las sube al almacenamiento de objetos y manda **las URLs** en el campo `fotos`.
@@ -43,6 +43,21 @@ Motivos:
   - Solicitud: `pendiente`, `aceptada`, `rechazada`.
   - Refugio: campo `verificado` (`false` hasta que lo apruebe un administrador).
 - **Nombres:** los campos del JSON van en camelCase (`capacidadMax`, `idReporte`) y las columnas de la base de datos en snake_case (`capacidad_max`, `id_reporte`). La conversión la hacen los DTO y mappers de cada módulo.
+
+**Tabla de permisos** (rutas implementadas)
+
+| Acción | Sin sesión | Usuario | Refugio | Administrador |
+|---|---|---|---|---|
+| Ver el estado, registrarse e iniciar sesión | Sí | Sí | Sí | Sí |
+| Ver sus propios datos (`/api/auth/yo`) | No (401) | Sí | Sí | Sí |
+| Ver refugios verificados | Sí | Sí | Sí | Sí |
+| Ver refugios sin verificar | No (401; 404 por id) | Solo el suyo, por id | Solo el suyo, por id | Todos |
+| Dar de alta un refugio | No (401) | Sí, uno | Sí, uno | No (403) |
+| Editar o borrar un refugio | No (401) | Solo el suyo (403) | Solo el suyo (403) | Sí |
+| Verificar un refugio | No (401) | No (403) | No (403) | Sí |
+| Crear un reporte | No (401) | Sí | Sí | Sí |
+| Ver reportes | No (401) | Los suyos (403) | Los suyos y los asignados a su refugio (403) | Todos |
+| Modificar o cancelar un reporte | No (401) | Los suyos (403) | Los que creó (403) | Todos |
 
 **Códigos de respuesta**
 
@@ -76,6 +91,9 @@ Cuando fallan varios campos de la petición se añade `detalles` con uno por cam
 | Faltan datos, valores fuera de rango o no se cumple RN-02 | 400 | `Todo reporte necesita ubicación y al menos una foto (RN-02)` |
 | JSON mal formado o tipo incorrecto (`"latitud": "abc"`) | 400 | `El cuerpo de la petición no es un JSON válido o algún dato tiene un tipo incorrecto` |
 | Id que no es un número (`/api/reportes/abc`) | 400 | `El parámetro 'id' debe ser un número` |
+| Falta el token | 401 | `Debes iniciar sesión` |
+| Token falso o caducado | 401 | `Sesión caducada o token no válido` |
+| El rol no lo permite o el dato es de otro usuario | 403 | `No tienes permiso` |
 | No existe el recurso | 404 | `Reporte no encontrado` |
 | Choca con el estado de los datos (RN-01, reporte cerrado…) | 409 | `Ya tienes 3 reportes abiertos. Cierra alguno para crear otro (RN-01)` |
 | Fallo inesperado | 500 | `Error interno del servidor` (el detalle solo se escribe en el log del servidor) |
@@ -90,9 +108,11 @@ Los errores de PostgreSQL (claves ajenas, CHECK) nunca se envían tal cual: se r
 
 | Método | Ruta | Qué hace | Qué recibe | Devuelve | HU / RN |
 |---|---|---|---|---|---|
-| POST | `/api/auth/registro` | Crea una cuenta y envía el email de confirmación | `nombre`, `email`, `password`, `telefono` (opcional), `aceptaPrivacidad` | 201, 400 o 409 (email ya registrado) | HU-01 |
+| POST | `/api/auth/registro` | Crea una cuenta con rol `usuario`. **Implementada** (el email de confirmación está pendiente) | `nombre`, `email`, `password`, `telefono` (opcional), `aceptaPrivacidad` | 201, 400 o 409 (email ya registrado) | HU-01 |
 | GET | `/api/auth/confirmar/:token` | Activa la cuenta con el enlace del email | `token` en la ruta | 200 o 400 | HU-01 |
-| POST | `/api/auth/login` | Inicia sesión | `email`, `password` | 200 + token, o 401 (sin decir qué dato falló) | HU-02 |
+| POST | `/api/auth/login` | Inicia sesión. **Implementada** | `email`, `password` | 200 + `{ token, usuario }`, o 401 (sin decir qué dato falló) | HU-02 |
+| GET | `/api/auth/yo` | Datos del usuario del token, sin la contraseña. **Implementada** | token | 200 o 401 | HU-02 |
+| GET | `/api/usuarios/:id/reportes` | Reportes de un usuario con el nombre del refugio. **Implementada** | `estado` (opcional) | 200, 400, 401, 403 o 404 | HU-06 |
 | GET | `/api/usuarios/me` | Muestra los datos del usuario autenticado | token | 200 o 401 | HU-15 |
 | PUT | `/api/usuarios/me` | Edita nombre y teléfono | `nombre`, `telefono` | 200, 400 o 401 | HU-15 |
 | GET | `/api/usuarios/me/datos` | Descarga todos sus datos en JSON | token | 200 o 401 | HU-15 |
@@ -100,14 +120,19 @@ Los errores de PostgreSQL (claves ajenas, CHECK) nunca se envían tal cual: se r
 
 ### 3.2 Refugios
 
-| Método | Ruta | Qué hace | Qué recibe | Devuelve | HU / RN |
-|---|---|---|---|---|---|
-| POST | `/api/refugios` | Da de alta un refugio (queda `verificado: false`) | `nombre`, `cif`, `direccion`, `latitud`, `longitud`, `capacidadMax` | 201 o 400 | HU-03 |
-| GET | `/api/refugios` | Lista refugios. Con `?verificado=false` muestra los pendientes (solo admin) | `verificado` (opcional) | 200 o 403 | HU-04 |
-| GET | `/api/refugios/:id` | Muestra un refugio | `id` en la ruta | 200 o 404 | HU-11 |
-| PUT | `/api/refugios/:id` | Edita los datos y la capacidad | campos a cambiar | 200, 400, 403 o 404 | HU-03, RN-06 |
-| PATCH | `/api/refugios/:id/verificar` | El administrador aprueba el refugio | `id` en la ruta | 200, 403 o 404 | HU-04, RN-05 |
-| DELETE | `/api/refugios/:id` | Da de baja el refugio | `id` en la ruta | 200, 403 o 404 | HU-03 |
+Implementadas en el Sprint 3 (`backend/src/main/java/org/example/geoadopt/shelter/`).
+
+| Método | Ruta | Quién | Qué hace | Qué recibe | Devuelve | HU / RN |
+|---|---|---|---|---|---|---|
+| POST | `/api/refugios` | Usuario, refugio | Da de alta su refugio (queda `verificado: false`) | `nombre`, `cif`, `direccion`, `latitud`, `longitud`, `capacidadMax` | 201, 400, 401, 403 o 409 (CIF repetido o ya tiene refugio) | HU-03 |
+| GET | `/api/refugios` | Público | Lista los verificados. El administrador ve todos y puede filtrar con `?verificado=false` | `verificado` (opcional) | 200, 400, 401 o 403 | HU-04 |
+| GET | `/api/refugios/:id` | Público | Muestra un refugio | `id` en la ruta | 200, 400 o 404 | HU-11 |
+| GET | `/api/refugios/:id/reportes` | Su gestor, admin | Reportes asignados al refugio | `estado` (opcional) | 200, 400, 401, 403 o 404 | HU-08, RN-08 |
+| PUT | `/api/refugios/:id` | Su gestor, admin | Edita los datos y la capacidad | los mismos campos que el POST | 200, 400, 401, 403, 404 o 409 (CIF repetido o capacidad menor que los animales que tiene) | HU-03, RN-06 |
+| PATCH | `/api/refugios/:id/verificar` | Admin | Aprueba el refugio y da el rol `refugio` a su gestor | `id` en la ruta | 200, 401, 403 o 404 | HU-04, RN-05 |
+| DELETE | `/api/refugios/:id` | Su gestor, admin | Borra el refugio; su gestor vuelve a ser `usuario` | `id` en la ruta | 200, 401, 403, 404 o 409 (tiene animales o reportes abiertos) | HU-03 |
+
+El rol va dentro del token: tras verificar o borrar un refugio, su gestor tiene que volver a iniciar sesión para que el cambio de rol se aplique.
 
 ### 3.3 Reportes (entidad principal)
 
@@ -135,17 +160,17 @@ Las cinco operaciones de la entidad principal están programadas y trabajan cont
 | PUT | `/api/reportes/:id` | Modifica `especie` y `descripcion` | 200 + reporte modificado | 400 o 404 |
 | DELETE | `/api/reportes/:id` | Cancela el reporte: pasa a `cerrado` y no se borra la fila | 200 + reporte cancelado | 404 si no existe |
 
-Diferencias con el diseño del Sprint 1, mientras no haya inicio de sesión (llega en el Sprint 3):
+Con el inicio de sesión del Sprint 3:
 
-- **`idUsuario` va en el cuerpo del POST.** En el Sprint 3 se sacará del token JWT.
-- **`GET /api/reportes` lista todos los reportes.** Se puede filtrar por usuario con `?idUsuario=`. En el Sprint 3 solo mostrará los del usuario autenticado.
-- **Las rutas `/api/reportes/**` son públicas** (`SecurityConfig`). Los códigos 401 y 403 llegan en el Sprint 3.
+- **El autor del reporte sale del token.** Si se envía `idUsuario` en el cuerpo del POST, se ignora.
+- **`GET /api/reportes` devuelve solo los reportes que el usuario puede ver** (tabla de permisos). `?idUsuario=` sirve al administrador para filtrar; pedir los de otro usuario da 403.
+- **Todas las rutas necesitan token** (401) y comprueban de quién es el reporte (403).
+- La respuesta incluye `nombreRefugio`, que se obtiene con un JOIN de `reporte` y `refugio`.
 
 Cuerpo de `POST /api/reportes`:
 
 ```json
 {
-  "idUsuario": 1,
   "especie": "Perro",
   "descripcion": "Perro mediano de pelo marrón, parece herido en una pata",
   "latitud": 37.3891,
@@ -169,7 +194,7 @@ Las reglas se comprueban en el servidor, en `report/service/ReporteService.java`
 
 | Ruta | Regla | Qué comprueba la API | Si no se cumple |
 |---|---|---|---|
-| POST `/api/reportes` | Datos obligatorios | `idUsuario`, `especie`, `latitud` y `longitud` presentes y en rango; el usuario existe | 400 |
+| POST `/api/reportes` | Datos obligatorios | `especie`, `latitud` y `longitud` presentes y en rango | 400 |
 | POST `/api/reportes` | **RN-02** | Ubicación (`latitud`, `longitud`) y al menos una URL en `fotos` | 400 + `...al menos una foto (RN-02)` |
 | POST `/api/reportes` | **RN-01** | El usuario no tiene ya 3 reportes abiertos (`enviado`, `asignado` o `en_rescate`) | 409 + `Ya tienes 3 reportes abiertos... (RN-01)` |
 | POST `/api/reportes` | **RN-03** | Busca el refugio **verificado** más cercano (fórmula de Haversine) con plazas libres (animales no adoptados < `capacidad_max`). Si lo hay, el reporte queda `asignado` a ese refugio; si no, queda `enviado` sin refugio | — (no es un error) |
@@ -181,7 +206,7 @@ Las reglas se comprueban en el servidor, en `report/service/ReporteService.java`
 
 > **Cambio respecto al diseño del Sprint 1.** El PUT se permite también en estado `asignado`, porque con RN-03 casi todos los reportes nuevos pasan a `asignado` en el momento de crearse.
 >
-> **Pendiente para el Sprint 3:** vincular un reporte a otro existente a menos de 100 m en las últimas 48 h (HU-05), RN-04 (reasignación a las 24 h) y RN-08 (privacidad), que dependen del inicio de sesión y del rol del refugio.
+> **Pendiente:** vincular un reporte a otro existente a menos de 100 m en las últimas 48 h (HU-05) y RN-04 (reasignación a las 24 h).
 
 ### 3.4 Animales
 
@@ -232,12 +257,12 @@ Respuestas reales de la API con los datos de `database/datos_prueba.sql`.
 
 ```http
 POST /api/reportes
+Authorization: Bearer <token>
 Content-Type: application/json
 ```
 
 ```json
 {
-  "idUsuario": 1,
   "especie": "Perro",
   "descripcion": "Perro mediano de pelo marrón, parece herido en una pata",
   "latitud": 37.3891,
@@ -253,6 +278,7 @@ Content-Type: application/json
   "id": 10,
   "idUsuario": 1,
   "idRefugio": 1,
+  "nombreRefugio": "Refugio Patitas",
   "especie": "Perro",
   "descripcion": "Perro mediano de pelo marrón, parece herido en una pata",
   "latitud": 37.3891,
@@ -269,7 +295,7 @@ Content-Type: application/json
 { "error": "Todo reporte necesita ubicación y al menos una foto (RN-02)" }
 ```
 
-**Respuesta 409** (Ana, `idUsuario` 10, ya tiene 3 reportes abiertos, RN-01)
+**Respuesta 409** (con el token de Ana, que ya tiene 3 reportes abiertos, RN-01)
 
 ```json
 { "error": "Ya tienes 3 reportes abiertos. Cierra alguno para crear otro (RN-01)" }
